@@ -81,6 +81,15 @@ details.panel summary{cursor:pointer;list-style-position:outside}
 #evList{padding-left:20px;margin:6px 0}
 #evList li{margin:4px 0}
 footer{border-top:1px solid var(--line)}
+.plan{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+.ptab td input{width:110px;padding:6px 8px;text-align:right}
+.ptab .pb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px}
+.ptab .pb i{display:block;height:100%;background:var(--pink)}
+.ptab .pb.over i{background:var(--red)}
+.ptab tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+@media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ptab td input{width:90px}}
+
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.big{text-align:left}.form{grid-template-columns:minmax(0,1fr)}.env{height:72px}.seg .lab{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.seg .fill{transition:width .6s ease}}
@@ -103,12 +112,30 @@ footer{border-top:1px solid var(--line)}
   <div class="note" id="sampleNote" hidden><span>You're looking at example data for a made-up club.</span><button class="ghost" id="startOwn">Start my own budget</button></div>
   <div class="empty" id="emptyBox" hidden>
     <h2>Set up your club's budget in a minute</h2>
-    <p>Enter your club name, your semester budget and your events below. Everything stays private in this browser. Want to look around first?</p>
+    <p>Enter your club name, how much you get per event, and your events below. Everything stays private in this browser. Want to look around first?</p>
     <div class="row"><button class="pink" id="openSetup">Set up my budget</button><button class="ghost" id="loadExample">Show me an example</button></div>
   </div>
   <div id="dash">
     <div class="env" id="env" aria-label="Budget split by event"></div>
     <div class="legend" id="legend"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap panel">
+  <h2>Plan an event's budget</h2>
+  <p class="foot" style="margin:-4px 0 14px">Tell it how many people are coming and what kind of event it is, and it suggests how to split the money. Edit any amount, then save the plan.</p>
+  <div class="plan">
+    <form id="planForm" class="form" style="margin:0;grid-template-columns:minmax(0,1fr)">
+      <div><label for="pEvent">Event</label><select id="pEvent"></select></div>
+      <div><label for="pPeople">Expected attendees</label><input id="pPeople" type="number" min="1" value="15" inputmode="numeric"></div>
+      <div><label for="pType">Type of event</label><select id="pType"><option value="workshop">Workshop or info session</option><option value="panel">Speaker panel</option><option value="social">Social or celebration</option><option value="study">Study or coding night</option></select></div>
+      <div class="row"><button type="button" class="ghost" id="suggestBtn">Suggest a split</button><button type="submit" class="pink" id="savePlan">Save plan</button></div>
+      <p class="ai" id="planMsg" style="margin:0"></p>
+    </form>
+    <div>
+      <div class="scroll"><table class="ptab"><thead><tr><th>Category</th><th class="n">Plan</th><th class="n">Spent</th><th class="n">Left</th><th style="width:22%"><span hidden>Progress</span></th></tr></thead><tbody id="planBody"></tbody><tfoot><tr><td>Total</td><td class="n" id="pTotPlan"></td><td class="n" id="pTotSpent"></td><td class="n" id="pTotLeft"></td><td></td></tr></tfoot></table></div>
+      <p class="ai" id="planNote"></p>
+    </div>
   </div>
 </div></section>
 
@@ -151,8 +178,8 @@ footer{border-top:1px solid var(--line)}
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Ledger</h2><button class="ghost" id="csvBtn">Download CSV</button></div>
   <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Date</th><th>Store</th><th>Event</th><th>Category</th><th class="n">Amount</th><th><span hidden>Actions</span></th></tr></thead><tbody id="ledger"></tbody></table></div>
 
-  <details class="panel" id="setup" style="margin-top:24px"><summary><strong>Budget setup</strong> <span class="foot">club name, semester budget and events</span></summary>
-    <form id="setForm" class="form"><div><label for="sName">Club name</label><input id="sName" required placeholder="Robotics Club"></div><div><label for="sSem">Semester</label><input id="sSem" placeholder="Spring 2027"></div><div><label for="sTotal">Semester budget ($)</label><input id="sTotal" type="number" step="0.01" min="0" inputmode="decimal" required></div><div class="row" style="align-self:end"><button type="submit">Save budget</button><span class="foot" id="setMsg"></span></div></form>
+  <details class="panel" id="setup" style="margin-top:24px"><summary><strong>Budget setup</strong> <span class="foot">club name, budget per event and your events</span></summary>
+    <form id="setForm" class="form"><div><label for="sName">Club name</label><input id="sName" required placeholder="Robotics Club"></div><div><label for="sSem">Semester</label><input id="sSem" placeholder="Spring 2027"></div><div><label for="sPer">Budget per event ($)</label><input id="sPer" type="number" step="0.01" min="0" inputmode="decimal" placeholder="355"></div><div><label for="sTotal">Semester total ($, optional)</label><input id="sTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Adds up your events if blank"></div><div class="row" style="align-self:end"><button type="submit">Save budget</button><span class="foot" id="setMsg"></span></div></form>
     <h3>Events</h3><ul id="evList"></ul>
     <form id="evForm" class="form"><div class="wide"><label for="eName">New event</label><input id="eName" required placeholder="Study Night"></div><div><label for="eDate">Date</label><input id="eDate" type="date" required></div><div><label for="eBudget">Budget ($)</label><input id="eBudget" type="number" step="0.01" min="0" inputmode="decimal" required></div><div class="wide row"><button type="submit">Add event</button></div></form>
     <h3>Start over</h3>

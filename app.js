@@ -7,24 +7,26 @@ const KEY = "clubMoneyCopilot.v1";
 const CATS = ["Food & drinks", "Printing & marketing", "Speaker & gifts", "Decorations", "Supplies", "Other"];
 const EXAMPLE = {
   example: true,
-  settings: { clubName: "Women in STEM Club", semester: "Spring 2027", totalBudget: 500 },
+  settings: { clubName: "Women in STEM Club", semester: "Spring 2027", perEvent: 355, totalBudget: 0 },
   events: [
-    { id: "workshop", name: "Resume & LinkedIn Workshop", date: "2027-01-28", budget: 80 },
-    { id: "panel", name: "Women in Tech Speaker Panel", date: "2027-02-18", budget: 150 },
-    { id: "coding", name: "Coding Night: Intro to Python", date: "2027-03-11", budget: 90 },
-    { id: "celebration", name: "End-of-Semester Celebration", date: "2027-04-22", budget: 120 }
+    { id: "workshop", name: "Resume & LinkedIn Workshop", date: "2027-01-28", budget: 355, people: 15, type: "workshop" },
+    { id: "panel", name: "Women in Tech Speaker Panel", date: "2027-02-18", budget: 355, people: 25, type: "panel" },
+    { id: "coding", name: "Coding Night: Intro to Python", date: "2027-03-11", budget: 355, people: 20, type: "study" },
+    { id: "celebration", name: "End-of-Semester Celebration", date: "2027-04-22", budget: 355, people: 30, type: "social" }
   ],
   expenses: [
     { id: "e1", date: "2027-01-20", vendor: "Print Shop", amount: 24.5, category: "Printing & marketing", eventId: "workshop", note: "Flyers and name tags" },
-    { id: "e2", date: "2027-01-28", vendor: "Campus Market", amount: 41.87, category: "Food & drinks", eventId: "workshop", note: "Snacks and water" },
-    { id: "e3", date: "2027-02-10", vendor: "Gift Shop", amount: 35, category: "Speaker & gifts", eventId: "panel", note: "Thank-you gifts for 3 speakers" },
-    { id: "e4", date: "2027-02-12", vendor: "Print Shop", amount: 18, category: "Printing & marketing", eventId: "panel", note: "Panel flyers" },
-    { id: "e5", date: "2027-02-18", vendor: "Pizza Place", amount: 96.4, category: "Food & drinks", eventId: "panel", note: "6 large pizzas" },
-    { id: "e6", date: "2027-03-02", vendor: "Campus Market", amount: 22.15, category: "Food & drinks", eventId: "coding", note: "Snacks bought early" },
-    { id: "e7", date: "2027-03-05", vendor: "Party Supply Outlet", amount: 31.6, category: "Decorations", eventId: "celebration", note: "Banners and balloons" }
+    { id: "e2", date: "2027-01-27", vendor: "Office Supply Store", amount: 18.2, category: "Supplies", eventId: "workshop", note: "Markers and folders" },
+    { id: "e3", date: "2027-01-28", vendor: "Campus Market", amount: 96.35, category: "Food & drinks", eventId: "workshop", note: "Sandwich platter, snacks and water" },
+    { id: "e4", date: "2027-02-10", vendor: "Gift Shop", amount: 39, category: "Speaker & gifts", eventId: "panel", note: "Thank-you gifts for 3 speakers" },
+    { id: "e5", date: "2027-02-12", vendor: "Print Shop", amount: 31, category: "Printing & marketing", eventId: "panel", note: "Panel flyers and posters" },
+    { id: "e6", date: "2027-02-18", vendor: "Pizza Place", amount: 214.6, category: "Food & drinks", eventId: "panel", note: "10 large pizzas and drinks" },
+    { id: "e7", date: "2027-02-18", vendor: "Party Supply Outlet", amount: 12.5, category: "Decorations", eventId: "panel", note: "Table covers" },
+    { id: "e8", date: "2027-03-02", vendor: "Campus Market", amount: 22.15, category: "Food & drinks", eventId: "coding", note: "Snacks bought early" },
+    { id: "e9", date: "2027-03-05", vendor: "Party Supply Outlet", amount: 31.6, category: "Decorations", eventId: "celebration", note: "Banners and balloons" }
   ]
 };
-const blank = () => ({ example: false, settings: { clubName: "", semester: "", totalBudget: 0 }, events: [], expenses: [] });
+const blank = () => ({ example: false, settings: { clubName: "", semester: "", perEvent: 0, totalBudget: 0 }, events: [], expenses: [] });
 
 let S = load();
 function load() {
@@ -43,11 +45,12 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 const sortedEvents = () => [...S.events].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 const spentBy = id => r2(S.expenses.filter(e => e.eventId === id).reduce((a, e) => a + (+e.amount || 0), 0));
 const totalSpent = () => r2(S.expenses.reduce((a, e) => a + (+e.amount || 0), 0));
+const semTotal = () => (+S.settings.totalBudget || 0) || r2(S.events.reduce((a, e) => a + (+e.budget || 0), 0));
 const hasData = () => S.example || S.events.length || S.expenses.length || +S.settings.totalBudget > 0;
 
 /* ---------- render ---------- */
 function render() {
-  const set = S.settings, total = +set.totalBudget || 0, spent = totalSpent(), evs = sortedEvents();
+  const set = S.settings, total = semTotal(), spent = totalSpent(), evs = sortedEvents();
   $("clubName").textContent = set.clubName ? set.clubName : "Your club's budget";
   $("tagline").textContent = (set.semester ? set.semester + " budget. " : "") + "Snap a receipt, AI reads it, and you see where every event's budget stands.";
   $("remaining").textContent = money(total - spent);
@@ -77,15 +80,15 @@ function render() {
       : `<span class="s">${esc(fdate(e.date))} · ${money(left)} left${e.date < today ? " · done" : ""}</span>`;
     return `<div class="ev"><b>${esc(e.name)}</b><span class="v">${money(s)} / ${money(b)}</span>${st}</div>`;
   }).join("");
-  leg += `<div class="ev"><b>Reserve</b><span class="v">${money(unassigned)} / ${money(free)}</span><span class="s${unassigned > free ? " warn" : ""}">${unassigned > free ? "Spending outside events is over the reserve" : "Budget not given to an event"}</span></div>`;
+  if (free > 0 || unassigned > 0) leg += `<div class="ev"><b>Reserve</b><span class="v">${money(unassigned)} / ${money(free)}</span><span class="s${unassigned > free ? " warn" : ""}">${unassigned > free ? "Spending outside events is over the reserve" : "Budget not given to an event"}</span></div>`;
   $("legend").innerHTML = leg;
 
   const opts = evs.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
-  for (const [id, extra] of [["fEvent", `<option value="">No event (reserve)</option>`], ["aEvent", `<option value="">Reserve (not tied to an event)</option>`]]) {
+  for (const [id, extra] of [["fEvent", `<option value="">No event (reserve)</option>`], ["aEvent", `<option value="">Reserve (not tied to an event)</option>`], ["pEvent", ""]]) {
     const sel = $(id), cur = sel.value;
     sel.innerHTML = opts + extra;
     if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
-    else if (id === "aEvent") { const next = evs.find(e => e.date >= today); if (next) sel.value = next.id; }
+    else if (id !== "fEvent") { const next = evs.find(e => e.date >= today); if (next) sel.value = next.id; }
   }
 
   const rows = [...S.expenses].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -95,10 +98,12 @@ function render() {
   }).join("") : `<tr><td colspan="6">No expenses yet. Add your first receipt above.</td></tr>`;
 
   if (!$("setForm").contains(document.activeElement)) {
-    $("sName").value = set.clubName || ""; $("sSem").value = set.semester || ""; $("sTotal").value = total || "";
+    $("sName").value = set.clubName || ""; $("sSem").value = set.semester || ""; $("sPer").value = +set.perEvent || ""; $("sTotal").value = +set.totalBudget || "";
+    if (!$("evForm").contains(document.activeElement) && !$("eBudget").value && +set.perEvent) $("eBudget").value = +set.perEvent;
   }
   $("evList").innerHTML = evs.map(e => `<li>${esc(e.name)} · ${esc(fdate(e.date))} · ${money(e.budget)} <button class="x" data-delev="${esc(e.id)}">Remove</button></li>`).join("") || "<li>No events yet.</li>";
 
+  renderPlan();
   renderInsights();
   afford();
   if (!$("report").hidden) $("report").textContent = buildReport();
@@ -112,10 +117,10 @@ function afford() {
   const cost = r2(price * qty);
   let budget, spent, name;
   if (evId) { const ev = S.events.find(e => e.id === evId); budget = ev ? +ev.budget : 0; spent = spentBy(evId); name = ev ? ev.name : "this event"; }
-  else { const alloc = S.events.reduce((a, e) => a + (+e.budget || 0), 0); budget = Math.max((+S.settings.totalBudget || 0) - alloc, 0); spent = r2(S.expenses.filter(e => !S.events.some(v => v.id === e.eventId)).reduce((a, e) => a + (+e.amount || 0), 0)); name = "the reserve"; }
-  const left = r2(budget - spent), after = r2(left - cost), overall = r2((+S.settings.totalBudget || 0) - totalSpent() - cost);
+  else { const alloc = S.events.reduce((a, e) => a + (+e.budget || 0), 0); budget = Math.max(semTotal() - alloc, 0); spent = r2(S.expenses.filter(e => !S.events.some(v => v.id === e.eventId)).reduce((a, e) => a + (+e.amount || 0), 0)); name = "the reserve"; }
+  const left = r2(budget - spent), after = r2(left - cost), overall = r2(semTotal() - totalSpent() - cost);
   const out = $("aOut");
-  if (!S.events.length && !(+S.settings.totalBudget)) { out.textContent = "Set up your budget first, then try a what-if here."; return; }
+  if (!S.events.length && !semTotal()) { out.textContent = "Set up your budget first, then try a what-if here."; return; }
   if (!qty || !price) { out.textContent = "Enter a quantity and price to check."; return; }
   const maxQty = price > 0 ? Math.max(Math.floor(left / price), 0) : 0;
   out.innerHTML = after >= 0
@@ -123,9 +128,78 @@ function afford() {
     : `<b>Not quite.</b> ${qty} × ${money(price)} = ${money(cost)}, but ${esc(name)} has only ${money(left)} left. You could afford about ${maxQty}${overall >= 0 ? `, or move ${money(-after)} from the reserve or another event (the club would still have ${money(overall)} overall)` : ""}.`;
 }
 
+
+/* ---------- event spending planner ---------- */
+const PLAN_LABEL = { "Food & drinks": "Food & drinks", "Printing & marketing": "Printing & flyers", "Speaker & gifts": "Speaker gifts", "Decorations": "Decorations", "Supplies": "Supplies", "Other": "Cushion for surprises" };
+const PER_HEAD = { workshop: 6.5, panel: 9, social: 10, study: 6 };
+function suggestPlan(budget, people, type) {
+  budget = Math.max(0, Math.floor(+budget || 0)); people = Math.max(1, Math.floor(+people || 1));
+  const cushion = Math.round(budget * 0.1);
+  const shares = { "Printing & marketing": 0.08, "Supplies": 0.06, "Decorations": type === "social" ? 0.15 : 0.05, "Speaker & gifts": type === "panel" ? 0.15 : 0 };
+  let food = Math.min(Math.round(people * (PER_HEAD[type] || 7)), Math.round(budget * 0.65));
+  const plan = { "Food & drinks": food };
+  let rest = budget - cushion - food;
+  const shareSum = Object.values(shares).reduce((a, b) => a + b, 0);
+  for (const [c, sh] of Object.entries(shares)) plan[c] = Math.max(0, Math.round(budget * sh * Math.min(1, rest / Math.max(budget * shareSum, 1))));
+  const used = Object.values(plan).reduce((a, b) => a + b, 0);
+  plan["Other"] = budget - used;
+  return plan;
+}
+function spentByCat(evId, cat) { return r2(S.expenses.filter(e => e.eventId === evId && e.category === cat).reduce((a, e) => a + (+e.amount || 0), 0)); }
+function currentEvent() { return S.events.find(e => e.id === $("pEvent").value); }
+let draftPlan = null;
+function renderPlan() {
+  const ev = currentEvent();
+  const dis = !ev;
+  ["pPeople", "pType", "suggestBtn", "savePlan"].forEach(id => { $(id).disabled = dis; });
+  if (!ev) { $("planBody").innerHTML = `<tr><td colspan="5">Add an event in Budget setup to plan its spending.</td></tr>`; ["pTotPlan", "pTotSpent", "pTotLeft"].forEach(id => { $(id).textContent = ""; }); $("planNote").textContent = ""; return; }
+  if (document.activeElement !== $("pPeople") && document.activeElement !== $("pType")) { $("pPeople").value = ev.people || $("pPeople").value || 15; $("pType").value = ev.type || $("pType").value; }
+  const plan = draftPlan && draftPlan.id === ev.id ? draftPlan.plan : (ev.plan || null);
+  let tp = 0, ts = 0;
+  $("planBody").innerHTML = CATS.map(c => {
+    const pl = plan ? (+plan[c] || 0) : 0, sp = c === "Other" ? spentByCat(ev.id, "Other") : spentByCat(ev.id, c), left = r2(pl - sp);
+    tp += pl; ts += sp;
+    const pct = pl ? Math.min(sp / pl, 1) * 100 : (sp ? 100 : 0);
+    return `<tr><td>${esc(PLAN_LABEL[c])}</td><td class="n"><input type="number" min="0" step="1" inputmode="decimal" data-cat="${esc(c)}" value="${plan ? pl : ""}" aria-label="Planned for ${esc(PLAN_LABEL[c])}"></td><td class="n">${money(sp)}</td><td class="n"${left < 0 ? ' style="color:var(--red);font-weight:600"' : ""}>${plan ? money(left) : ""}</td><td><div class="pb${sp > pl ? " over" : ""}"><i style="width:${pct}%"></i></div></td></tr>`;
+  }).join("");
+  $("pTotPlan").textContent = plan ? money(tp) : "";
+  $("pTotSpent").textContent = money(ts);
+  $("pTotLeft").textContent = plan ? money(tp - ts) : "";
+  const b = +ev.budget || 0, people = +$("pPeople").value || 0;
+  const notes = [];
+  if (!plan) notes.push(`No plan yet for ${ev.name}. Click "Suggest a split" to get one.`);
+  else {
+    if (Math.abs(tp - b) >= 0.5) notes.push(tp > b ? `This plan is ${money(tp - b)} over the ${money(b)} budget.` : `${money(b - tp)} of the ${money(b)} budget isn't planned yet.`);
+    if (people && plan["Food & drinks"]) notes.push(`That's about ${money(plan["Food & drinks"] / people)} of food per person for ${people} people.`);
+    if (draftPlan && draftPlan.id === ev.id) notes.push("Not saved yet.");
+  }
+  $("planNote").textContent = notes.join(" ");
+}
+$("pEvent").addEventListener("change", () => { draftPlan = null; renderPlan(); });
+$("suggestBtn").onclick = () => {
+  const ev = currentEvent(); if (!ev) return;
+  draftPlan = { id: ev.id, plan: suggestPlan(ev.budget, $("pPeople").value, $("pType").value) };
+  $("planMsg").textContent = `Suggested split for ${money(ev.budget)}. Change any amount, then save.`;
+  renderPlan();
+};
+$("planBody").addEventListener("input", e => {
+  const c = e.target.dataset && e.target.dataset.cat; const ev = currentEvent(); if (!c || !ev) return;
+  if (!draftPlan || draftPlan.id !== ev.id) draftPlan = { id: ev.id, plan: { ...(ev.plan || {}) } };
+  draftPlan.plan[c] = Math.max(0, +e.target.value || 0);
+  const keep = e.target.dataset.cat; renderPlan();
+  const el = $("planBody").querySelector(`input[data-cat="${CSS.escape(keep)}"]`); if (el) { el.focus(); const v = el.value; el.value = ""; el.value = v; }
+});
+$("planForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ev = currentEvent(); if (!ev) return;
+  const plan = draftPlan && draftPlan.id === ev.id ? draftPlan.plan : (ev.plan || suggestPlan(ev.budget, $("pPeople").value, $("pType").value));
+  ev.plan = plan; ev.people = Math.max(1, Math.floor(+$("pPeople").value || 1)); ev.type = $("pType").value;
+  draftPlan = null; $("planMsg").textContent = `Plan saved for ${ev.name}.`; save();
+});
+
 /* ---------- insights + report ---------- */
 function analyze() {
-  const total = +S.settings.totalBudget || 0, spent = totalSpent(), today = todayISO(), evs = sortedEvents();
+  const total = semTotal(), spent = totalSpent(), today = todayISO(), evs = sortedEvents();
   const byCat = {}; S.expenses.forEach(e => { byCat[e.category] = r2((byCat[e.category] || 0) + (+e.amount || 0)); });
   const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
   const evStats = evs.map(e => ({ ...e, spent: spentBy(e.id), left: r2(+e.budget - spentBy(e.id)), pct: +e.budget ? Math.round(spentBy(e.id) / +e.budget * 100) : 0, past: e.date < today }));
@@ -138,6 +212,7 @@ function renderInsights() {
   if (a.total) out.push(`You've used <b>${a.pct}%</b> of the semester budget (${money(a.spent)} of ${money(a.total)}).`);
   a.evStats.filter(e => e.spent > e.budget).forEach(e => out.push(`<b>${esc(e.name)}</b> went over budget by ${money(-e.left)}.`));
   a.evStats.filter(e => e.spent <= e.budget && e.pct >= 90).forEach(e => out.push(`<b>${esc(e.name)}</b> is at ${e.pct}% of its budget, with only ${money(e.left)} left.`));
+  a.evStats.filter(e => e.plan).forEach(e => CATS.forEach(c => { const pl = +e.plan[c] || 0, sp = spentByCat(e.id, c); if (sp > pl && sp > 0) out.push(`<b>${esc(e.name)}</b>: ${esc(PLAN_LABEL[c].toLowerCase())} is ${money(sp - pl)} over its plan.`); }));
   if (a.cats.length && a.spent) out.push(`Biggest category: <b>${esc(a.cats[0][0])}</b>, ${Math.round(a.cats[0][1] / a.spent * 100)}% of spending (${money(a.cats[0][1])}).`);
   const nx = a.upcoming[0];
   if (nx) out.push(`Next up: <b>${esc(nx.name)}</b> on ${esc(fdate(nx.date))}, with ${money(nx.left)} available.`);
@@ -155,6 +230,7 @@ function buildReport() {
   a.evStats.forEach(e => {
     const note = e.spent > e.budget ? `over budget by ${money(-e.left)}` : e.pct >= 90 ? `nearly used up, ${money(e.left)} left` : e.past ? `finished ${money(e.left)} under budget` : `${money(e.left)} still available`;
     L.push(`- ${e.name} (${fdate(e.date)}): ${money(e.spent)} of ${money(e.budget)}, ${note}.`);
+    if (e.plan) { const over = CATS.filter(c => spentByCat(e.id, c) > (+e.plan[c] || 0)); L.push(over.length ? `  Over plan on: ${over.map(c => PLAN_LABEL[c].toLowerCase()).join(", ")}.` : `  Every category is within its plan.`); }
   });
   if (!a.evStats.length) L.push("- No events set up yet.");
   L.push("", "WHERE THE MONEY WENT");
@@ -309,13 +385,13 @@ $("ledger").addEventListener("click", e => {
 });
 $("setForm").addEventListener("submit", e => {
   e.preventDefault();
-  S.settings = { clubName: $("sName").value.trim(), semester: $("sSem").value.trim(), totalBudget: r2(parseFloat($("sTotal").value)) };
+  S.settings = { clubName: $("sName").value.trim(), semester: $("sSem").value.trim(), perEvent: r2(parseFloat($("sPer").value)), totalBudget: r2(parseFloat($("sTotal").value)) };
   $("setMsg").textContent = "Saved."; save();
 });
 $("evForm").addEventListener("submit", e => {
   e.preventDefault();
   S.events.push({ id: uid(), name: $("eName").value.trim(), date: $("eDate").value, budget: r2(parseFloat($("eBudget").value)) });
-  $("evForm").reset(); save();
+  $("evForm").reset(); if (+S.settings.perEvent) $("eBudget").value = +S.settings.perEvent; save();
 });
 $("evList").addEventListener("click", e => {
   const b = e.target.closest("[data-delev]"); if (!b) return;
@@ -329,7 +405,7 @@ $("wipeBtn").onclick = e => {
   if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to delete everything"; return; }
   S = blank(); b.dataset.sure = ""; b.textContent = "Delete everything in this browser"; save();
 };
-$("loadExample").onclick = () => { S = JSON.parse(JSON.stringify(EXAMPLE)); save(); };
+$("loadExample").onclick = () => { S = JSON.parse(JSON.stringify(EXAMPLE)); S.events.forEach(e => { e.plan = suggestPlan(e.budget, e.people, e.type); }); save(); };
 $("startOwn").onclick = () => { S = blank(); save(); $("setup").open = true; $("setup").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("sName").focus(), 400); };
 $("openSetup").onclick = () => { $("setup").open = true; $("setup").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("sName").focus(), 400); };
 for (const id of ["aEvent", "aWhat", "aQty", "aPrice"]) $(id).addEventListener("input", afford);
