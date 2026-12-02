@@ -130,7 +130,7 @@ function afford() {
 
 
 /* ---------- event spending planner ---------- */
-const PLAN_LABEL = { "Food & drinks": "Food & drinks", "Printing & marketing": "Printing & flyers", "Speaker & gifts": "Speaker gifts", "Decorations": "Decorations", "Supplies": "Supplies", "Other": "Cushion for surprises" };
+const PLAN_LABEL = { "Food & drinks": "Food & drinks", "Printing & marketing": "Printing & flyers", "Speaker & gifts": "Speaker gifts", "Decorations": "Decorations", "Supplies": "Supplies", "Other": "Cushion & savings" };
 const PER_HEAD = { workshop: 6.5, panel: 9, social: 10, study: 6 };
 function suggestPlan(budget, people, type) {
   budget = Math.max(0, Math.floor(+budget || 0)); people = Math.max(1, Math.floor(+people || 1));
@@ -170,6 +170,8 @@ function renderPlan() {
   if (!plan) notes.push(`No plan yet for ${ev.name}. Click "Suggest a split" to get one.`);
   else {
     if (Math.abs(tp - b) >= 0.5) notes.push(tp > b ? `This plan is ${money(tp - b)} over the ${money(b)} budget.` : `${money(b - tp)} of the ${money(b)} budget isn't planned yet.`);
+    const extra = Math.round((+plan["Other"] || 0) - b * 0.1);
+    if (extra > b * 0.05) notes.push(`About ${money(extra)} isn't needed for an event this size, so you could save it for a bigger one.`);
     if (people && plan["Food & drinks"]) notes.push(`That's about ${money(plan["Food & drinks"] / people)} of food per person for ${people} people.`);
     if (draftPlan && draftPlan.id === ev.id) notes.push("Not saved yet.");
   }
