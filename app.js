@@ -15,13 +15,13 @@ const EXAMPLE = {
     { id: "celebration", name: "End-of-Semester Celebration", date: "2027-04-22", budget: 300, people: 30, type: "social" }
   ],
   expenses: [
-    { id: "e1", date: "2027-01-20", vendor: "Print Shop", amount: 24.5, category: "Printing & marketing", eventId: "workshop", note: "Flyers and name tags" },
-    { id: "e2", date: "2027-01-27", vendor: "Office Supply Store", amount: 18.2, category: "Supplies", eventId: "workshop", note: "Markers and folders" },
+    { id: "e1", date: "2027-01-20", vendor: "Print Shop", amount: 19.5, category: "Printing & marketing", eventId: "workshop", note: "Flyers and name tags" },
+    { id: "e2", date: "2027-01-27", vendor: "Office Supply Store", amount: 14.8, category: "Supplies", eventId: "workshop", note: "Markers and folders" },
     { id: "e3", date: "2027-01-28", vendor: "Campus Market", amount: 96.35, category: "Food & drinks", eventId: "workshop", note: "Sandwich platter, snacks and water" },
-    { id: "e4", date: "2027-02-10", vendor: "Gift Shop", amount: 39, category: "Speaker & gifts", eventId: "panel", note: "Thank-you gifts for 3 speakers" },
-    { id: "e5", date: "2027-02-12", vendor: "Print Shop", amount: 31, category: "Printing & marketing", eventId: "panel", note: "Panel flyers and posters" },
-    { id: "e6", date: "2027-02-18", vendor: "Pizza Place", amount: 214.6, category: "Food & drinks", eventId: "panel", note: "10 large pizzas and drinks" },
-    { id: "e7", date: "2027-02-18", vendor: "Party Supply Outlet", amount: 12.5, category: "Decorations", eventId: "panel", note: "Table covers" },
+    { id: "e4", date: "2027-02-10", vendor: "Gift Shop", amount: 33, category: "Speaker & gifts", eventId: "panel", note: "Thank-you gifts for 3 speakers" },
+    { id: "e5", date: "2027-02-12", vendor: "Print Shop", amount: 26, category: "Printing & marketing", eventId: "panel", note: "Panel flyers and posters" },
+    { id: "e6", date: "2027-02-18", vendor: "Pizza Place", amount: 168.4, category: "Food & drinks", eventId: "panel", note: "8 large pizzas and drinks" },
+    { id: "e7", date: "2027-02-18", vendor: "Party Supply Outlet", amount: 10, category: "Decorations", eventId: "panel", note: "Table covers" },
     { id: "e8", date: "2027-03-02", vendor: "Campus Market", amount: 22.15, category: "Food & drinks", eventId: "coding", note: "Snacks bought early" },
     { id: "e9", date: "2027-03-05", vendor: "Party Supply Outlet", amount: 31.6, category: "Decorations", eventId: "celebration", note: "Banners and balloons" }
   ]
