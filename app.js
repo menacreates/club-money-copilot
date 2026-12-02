@@ -424,6 +424,7 @@ $("csvBtn").onclick = () => {
   a.download = (S.settings.clubName || "club").replace(/[^\w-]+/g, "_") + "_ledger.csv";
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+if (S.example && !("perEvent" in S.settings)) { S = JSON.parse(JSON.stringify(EXAMPLE)); S.events.forEach(e => { e.plan = suggestPlan(e.budget, e.people, e.type); }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
 if (!hasData()) $("setup").open = false;
 render();
 })();
