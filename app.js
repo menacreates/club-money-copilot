@@ -7,12 +7,12 @@ const KEY = "clubMoneyCopilot.v1";
 const CATS = ["Food & drinks", "Printing & marketing", "Speaker & gifts", "Decorations", "Supplies", "Other"];
 const EXAMPLE = {
   example: true,
-  settings: { clubName: "Women in STEM Club", semester: "Spring 2027", perEvent: 355, totalBudget: 0 },
+  settings: { clubName: "Women in STEM Club", semester: "Spring 2027", perEvent: 300, totalBudget: 0 },
   events: [
-    { id: "workshop", name: "Resume & LinkedIn Workshop", date: "2027-01-28", budget: 355, people: 15, type: "workshop" },
-    { id: "panel", name: "Women in Tech Speaker Panel", date: "2027-02-18", budget: 355, people: 25, type: "panel" },
-    { id: "coding", name: "Coding Night: Intro to Python", date: "2027-03-11", budget: 355, people: 20, type: "study" },
-    { id: "celebration", name: "End-of-Semester Celebration", date: "2027-04-22", budget: 355, people: 30, type: "social" }
+    { id: "workshop", name: "Resume & LinkedIn Workshop", date: "2027-01-28", budget: 300, people: 15, type: "workshop" },
+    { id: "panel", name: "Women in Tech Speaker Panel", date: "2027-02-18", budget: 300, people: 25, type: "panel" },
+    { id: "coding", name: "Coding Night: Intro to Python", date: "2027-03-11", budget: 300, people: 20, type: "study" },
+    { id: "celebration", name: "End-of-Semester Celebration", date: "2027-04-22", budget: 300, people: 30, type: "social" }
   ],
   expenses: [
     { id: "e1", date: "2027-01-20", vendor: "Print Shop", amount: 24.5, category: "Printing & marketing", eventId: "workshop", note: "Flyers and name tags" },

@@ -179,7 +179,7 @@ footer{border-top:1px solid var(--line)}
   <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Date</th><th>Store</th><th>Event</th><th>Category</th><th class="n">Amount</th><th><span hidden>Actions</span></th></tr></thead><tbody id="ledger"></tbody></table></div>
 
   <details class="panel" id="setup" style="margin-top:24px"><summary><strong>Budget setup</strong> <span class="foot">club name, budget per event and your events</span></summary>
-    <form id="setForm" class="form"><div><label for="sName">Club name</label><input id="sName" required placeholder="Robotics Club"></div><div><label for="sSem">Semester</label><input id="sSem" placeholder="Spring 2027"></div><div><label for="sPer">Budget per event ($)</label><input id="sPer" type="number" step="0.01" min="0" inputmode="decimal" placeholder="355"></div><div><label for="sTotal">Semester total ($, optional)</label><input id="sTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Adds up your events if blank"></div><div class="row" style="align-self:end"><button type="submit">Save budget</button><span class="foot" id="setMsg"></span></div></form>
+    <form id="setForm" class="form"><div><label for="sName">Club name</label><input id="sName" required placeholder="Robotics Club"></div><div><label for="sSem">Semester</label><input id="sSem" placeholder="Spring 2027"></div><div><label for="sPer">Budget per event ($)</label><input id="sPer" type="number" step="0.01" min="0" inputmode="decimal" placeholder="300"></div><div><label for="sTotal">Semester total ($, optional)</label><input id="sTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Adds up your events if blank"></div><div class="row" style="align-self:end"><button type="submit">Save budget</button><span class="foot" id="setMsg"></span></div></form>
     <h3>Events</h3><ul id="evList"></ul>
     <form id="evForm" class="form"><div class="wide"><label for="eName">New event</label><input id="eName" required placeholder="Study Night"></div><div><label for="eDate">Date</label><input id="eDate" type="date" required></div><div><label for="eBudget">Budget ($)</label><input id="eBudget" type="number" step="0.01" min="0" inputmode="decimal" required></div><div class="wide row"><button type="submit">Add event</button></div></form>
     <h3>Start over</h3>
@@ -190,6 +190,6 @@ footer{border-top:1px solid var(--line)}
 <footer class="band"><div class="wrap foot">Club Money Copilot is a project by Mena Ali. Receipt reading uses an AI text-recognition model that runs on your own device, and your budget is saved only in this browser. Nothing is uploaded.</div></footer>
 
 <script src="vendor/tesseract.min.js" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>
