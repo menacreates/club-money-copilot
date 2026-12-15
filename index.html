@@ -3,193 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Club Money Copilot</title>
-<meta name="description" content="A free AI budget tool for student clubs: snap a receipt, AI reads it, and a live dashboard shows where every event's budget stands.">
-<meta property="og:title" content="Club Money Copilot">
-<meta property="og:description" content="Snap a receipt, AI reads it, and your club sees where every event's budget stands.">
+<title>Money Copilot: a free budget tracker for events, groups and you</title>
+<meta name="description" content="Free budget tracker for clubs, teams, nonprofits, families and anyone planning events. Plan each event's budget, scan receipts, check what you can afford, and share a report. Your data stays in your browser.">
+<meta name="theme-color" content="#0b2733">
+<link rel="canonical" href="https://menacreates.github.io/club-money-copilot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Money Copilot">
+<meta property="og:title" content="Money Copilot: a free budget tracker for events, groups and you">
+<meta property="og:description" content="Plan event budgets, scan receipts, check what you can afford and share a report. For clubs, teams, families and anyone. Free, no sign-up.">
+<meta property="og:url" content="https://menacreates.github.io/club-money-copilot/">
 <meta property="og:image" content="https://menacreates.github.io/club-money-copilot/preview.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306222e'/%3E%3Crect x='6' y='11' width='20' height='12' rx='2' fill='%23ff2e7e'/%3E%3Crect x='6' y='11' width='9' height='12' rx='2' fill='%23dff1f7'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--panel:light-dark(#ffffff,#0c2f3d);--soft:light-dark(#b9dce8,#164556);--muted:light-dark(#3d5d69,#9fc0cb);--pink:#ff2e7e;--pinkSoft:light-dark(#ffd3e3,#5a1f37);--red:light-dark(#c4001d,#ff6b6b);--line:light-dark(#9cc8d6,#235a6c)}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:24px;margin-bottom:12px}
-h3{font-size:18px;margin:16px 0 6px}
-.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:700 18px "Space Grotesk",sans-serif;margin-bottom:22px}
-.brand span{display:flex;align-items:center;gap:8px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
-.sub{color:var(--muted);margin:8px 0 0;max-width:60ch}
-.big{text-align:right}
-.big b{display:block;font:700 clamp(40px,6vw,64px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;white-space:nowrap}
-.big span{color:var(--muted);font-size:14px}
-.note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--pinkSoft);border-radius:8px;padding:8px 12px;margin-top:16px;font-size:14px}
-.env{margin-top:22px;height:92px;display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg{position:relative;border-right:2px solid var(--ink);overflow:hidden}
-.seg:last-child{border-right:0}
-.seg .fill{position:absolute;inset:0 auto 0 0;background:var(--pink)}
-.seg.over .fill{background:var(--red)}
-.seg .lab{position:absolute;left:8px;top:6px;right:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg.free{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--soft) 7px 9px)}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 24px;margin-top:16px}
-.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
-.ev b{font-weight:600}
-.ev .v{white-space:nowrap;font-variant-numeric:tabular-nums}
-.ev .s{grid-column:1/-1;color:var(--muted);font-size:13px}
-.ev .s.warn{color:var(--red);font-weight:600}
-.empty{background:var(--panel);border:2px dashed var(--line);border-radius:12px;padding:24px;margin-top:22px}
-.empty p{margin:6px 0 14px;color:var(--muted)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
-.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer}
-.drop:hover,.drop.on{border-color:var(--pink)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:600 15px Inter,sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
-button.ghost{background:transparent;color:var(--ink)}
-button.pink{background:var(--pink);border-color:var(--pink);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-input,select{font:16px Inter,sans-serif;width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
-.form .wide{grid-column:1/-1}
-.ai{font-size:13px;color:var(--muted)}
-.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
-.ans{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
-.ans b{font-family:"Space Grotesk",sans-serif;font-size:20px}
-.ins{margin:0;padding-left:20px}
-.ins li{margin:6px 0}
-.report{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:10px;max-height:340px;overflow:auto}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);padding:8px 6px}
-td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--pinkSoft)}
-.x{background:none;border:0;color:var(--muted);padding:4px 8px;min-height:32px;font-size:13px}
-.err{color:var(--red);font-size:14px}
-.foot{color:var(--muted);font-size:13px}
-details.panel summary{cursor:pointer;list-style-position:outside}
-#evList{padding-left:20px;margin:6px 0}
-#evList li{margin:4px 0}
-footer{border-top:1px solid var(--line)}
-.plan{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
-.ptab td input{width:110px;padding:6px 8px;text-align:right}
-.ptab .pb{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px}
-.ptab .pb i{display:block;height:100%;background:var(--pink)}
-.ptab .pb.over i{background:var(--red)}
-.ptab tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
-@media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.ptab td input{width:90px}}
-
-@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.big{text-align:left}.form{grid-template-columns:minmax(0,1fr)}.env{height:72px}.seg .lab{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600;text-align:left}}
-@media(prefers-reduced-motion:no-preference){.seg .fill{transition:width .6s ease}}
-</style>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Money Copilot dashboard showing money left and event budgets">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=9">
+<script type="module" src="js/app.js?v=9"></script>
 </head>
 <body>
-<header class="band" style="padding-bottom:0"><div class="wrap brand">
-  <span><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="6" y="11" width="20" height="12" rx="2" fill="#ff2e7e"/><rect x="6" y="11" width="9" height="12" rx="2" fill="#dff1f7"/></svg>Club Money Copilot</span>
-  <span class="foot" style="font:500 14px Inter,sans-serif">Free AI budget tool for student clubs</span>
-</div></header>
+<a class="skip" href="#main">Skip to content</a>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="top">
-    <div>
-      <h1 id="clubName">Your club's budget</h1>
-      <p class="sub" id="tagline">Snap a receipt, AI reads it, and you see where every event's budget stands.</p>
-    </div>
-    <div class="big" id="bigBox"><b id="remaining">$0.00</b><span id="remainSub">left this semester</span></div>
-  </div>
-  <div class="note" id="sampleNote" hidden><span>You're looking at example data for a made-up club.</span><button class="ghost" id="startOwn">Start my own budget</button></div>
-  <div class="empty" id="emptyBox" hidden>
-    <h2>Set up your club's budget in a minute</h2>
-    <p>Enter your club name, how much you get per event, and your events below. Everything stays private in this browser. Want to look around first?</p>
-    <div class="row"><button class="pink" id="openSetup">Set up my budget</button><button class="ghost" id="loadExample">Show me an example</button></div>
-  </div>
-  <div id="dash">
-    <div class="env" id="env" aria-label="Budget split by event"></div>
-    <div class="legend" id="legend"></div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap panel">
-  <h2>Plan an event's budget</h2>
-  <p class="foot" style="margin:-4px 0 14px">Tell it how many people are coming and what kind of event it is, and it suggests how to split the money. Edit any amount, then save the plan.</p>
-  <div class="plan">
-    <form id="planForm" class="form" style="margin:0;grid-template-columns:minmax(0,1fr)">
-      <div><label for="pEvent">Event</label><select id="pEvent"></select></div>
-      <div><label for="pPeople">Expected attendees</label><input id="pPeople" type="number" min="1" value="15" inputmode="numeric"></div>
-      <div><label for="pType">Type of event</label><select id="pType"><option value="workshop">Workshop or info session</option><option value="panel">Speaker panel</option><option value="social">Social or celebration</option><option value="study">Study or coding night</option></select></div>
-      <div class="row"><button type="button" class="ghost" id="suggestBtn">Suggest a split</button><button type="submit" class="pink" id="savePlan">Save plan</button></div>
-      <p class="ai" id="planMsg" style="margin:0"></p>
-    </form>
-    <div>
-      <div class="scroll"><table class="ptab"><thead><tr><th>Category</th><th class="n">Plan</th><th class="n">Spent</th><th class="n">Left</th><th style="width:22%"><span hidden>Progress</span></th></tr></thead><tbody id="planBody"></tbody><tfoot><tr><td>Total</td><td class="n" id="pTotPlan"></td><td class="n" id="pTotSpent"></td><td class="n" id="pTotLeft"></td><td></td></tr></tfoot></table></div>
-      <p class="ai" id="planNote"></p>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="#overview" aria-label="Money Copilot home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b2733"/><rect x="6" y="10" width="20" height="13" rx="2.5" fill="#d6245f"/><rect x="6" y="10" width="9" height="13" rx="2.5" fill="#cfe3ea"/></svg>
+      <span class="word">Money Copilot</span>
+    </a>
+    <button class="club-chip" id="clubChip" type="button" hidden aria-label="Settings and backup">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span id="clubChipName">My budget</span>
+    </button>
+    <div class="top-actions" id="topActions" hidden>
+      <button class="btn ghost hide-sm" type="button" data-action="scan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+        Scan receipt
+      </button>
+      <button class="btn primary" type="button" data-action="add-expense">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Expense
+      </button>
     </div>
   </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap cols">
-  <div class="panel">
-    <h2>Add an expense</h2>
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a receipt photo">
-      <strong>Drop a receipt photo here</strong><br><span class="foot">or tap to choose one. AI reads the store, date and total right on your device.</span>
-      <input type="file" id="file" accept="image/*" hidden>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="ghost" id="tryReceipt">Try a sample receipt</button><span class="ai" id="aiStatus"></span></div>
-    <div class="bar" id="ocrBar" hidden><i id="ocrFill"></i></div>
-    <form id="expForm" class="form" autocomplete="off">
-      <div><label for="fVendor">Store</label><input id="fVendor" required></div>
-      <div><label for="fDate">Date</label><input id="fDate" type="date" required></div>
-      <div><label for="fAmount">Total ($)</label><input id="fAmount" type="number" step="0.01" min="0.01" inputmode="decimal" required></div>
-      <div><label for="fCat">Category</label><select id="fCat"></select></div>
-      <div class="wide"><label for="fEvent">Event</label><select id="fEvent"></select></div>
-      <div class="wide"><label for="fNote">What was bought</label><input id="fNote"></div>
-      <div class="wide row"><button type="submit" class="pink">Save expense</button><button type="button" class="ghost" id="resetBtn">Clear form</button><span class="err" id="formErr"></span></div>
-    </form>
+  <div class="desk-nav" id="deskNav" hidden>
+    <nav class="wrap tabs" aria-label="Main">
+      <a href="#overview">Overview</a>
+      <a href="#events">Events</a>
+      <a href="#expenses">Expenses</a>
+      <a href="#reports">Reports</a>
+    </nav>
   </div>
-  <div class="panel">
-    <h2>Can we afford it?</h2>
-    <form id="afford" class="form" style="margin-top:0">
-      <div class="wide"><label for="aEvent">For which event</label><select id="aEvent"></select></div>
-      <div><label for="aWhat">Item</label><select id="aWhat"><option value="2.5">Pizza slices ($2.50)</option><option value="1.5">Drinks ($1.50)</option><option value="3">Snack packs ($3)</option><option value="0.5">Flyer prints ($0.50)</option><option value="custom">Something else</option></select></div>
-      <div><label for="aQty">How many</label><input id="aQty" type="number" min="1" value="40" inputmode="numeric"></div>
-      <div id="aCustomBox" hidden class="wide"><label for="aPrice">Price each ($)</label><input id="aPrice" type="number" step="0.01" min="0" value="5" inputmode="decimal"></div>
-    </form>
-    <div class="ans" id="aOut" aria-live="polite"></div>
-    <h3>Smart insights</h3>
-    <ul class="ins" id="insights"></ul>
-    <div class="row" style="margin-top:14px"><button class="pink" id="reportBtn">Write the treasurer report</button><button class="ghost" id="copyBtn" hidden>Copy report</button></div>
-    <div class="report" id="report" hidden></div>
+</header>
+
+<main id="main" class="wrap" tabindex="-1">
+  <div id="banners" class="stack" style="gap:10px;margin-bottom:20px" aria-live="polite"></div>
+  <section id="view-welcome" class="view" hidden></section>
+  <section id="view-overview" class="view" hidden aria-labelledby="h-overview"></section>
+  <section id="view-events" class="view" hidden aria-labelledby="h-events"></section>
+  <section id="view-event" class="view" hidden></section>
+  <section id="view-expenses" class="view" hidden aria-labelledby="h-expenses"></section>
+  <section id="view-reports" class="view" hidden aria-labelledby="h-reports"></section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav" hidden aria-label="Main">
+  <div class="tabs">
+    <a href="#overview"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a href="#events"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Events</a>
+    <a href="#expenses"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 9h8M8 13h6"/></svg>Expenses</a>
+    <a href="#reports"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Reports</a>
+    <a href="#scan" data-action="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Scan</a>
   </div>
-</div></section>
+</nav>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Ledger</h2><button class="ghost" id="csvBtn">Download CSV</button></div>
-  <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Date</th><th>Store</th><th>Event</th><th>Category</th><th class="n">Amount</th><th><span hidden>Actions</span></th></tr></thead><tbody id="ledger"></tbody></table></div>
+<footer class="site">
+  <div class="wrap">
+    <p><strong>Your data stays on this device.</strong> Budgets and expenses are saved in this browser only. Receipt photos are read on your device and are not uploaded or saved. Download a backup from Settings to keep a copy or move to another device.</p>
+    <p>Free to use. <button type="button" class="btn link" data-action="plans" style="padding:0;min-height:0;color:inherit">Plans</button> · <a href="https://github.com/menacreates/club-money-copilot">Source code</a>. Built by Mena Ali using AI tools.</p>
+  </div>
+</footer>
 
-  <details class="panel" id="setup" style="margin-top:24px"><summary><strong>Budget setup</strong> <span class="foot">club name, budget per event and your events</span></summary>
-    <form id="setForm" class="form"><div><label for="sName">Club name</label><input id="sName" required placeholder="Robotics Club"></div><div><label for="sSem">Semester</label><input id="sSem" placeholder="Spring 2027"></div><div><label for="sPer">Budget per event ($)</label><input id="sPer" type="number" step="0.01" min="0" inputmode="decimal" placeholder="300"></div><div><label for="sTotal">Semester total ($, optional)</label><input id="sTotal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Adds up your events if blank"></div><div class="row" style="align-self:end"><button type="submit">Save budget</button><span class="foot" id="setMsg"></span></div></form>
-    <h3>Events</h3><ul id="evList"></ul>
-    <form id="evForm" class="form"><div class="wide"><label for="eName">New event</label><input id="eName" required placeholder="Study Night"></div><div><label for="eDate">Date</label><input id="eDate" type="date" required></div><div><label for="eBudget">Budget ($)</label><input id="eBudget" type="number" step="0.01" min="0" inputmode="decimal" required></div><div class="wide row"><button type="submit">Add event</button></div></form>
-    <h3>Start over</h3>
-    <div class="row"><button class="ghost" id="wipeBtn">Delete everything in this browser</button></div>
-  </details>
-</div></section>
-
-<footer class="band"><div class="wrap foot">Club Money Copilot is a project by Mena Ali. Receipt reading uses an AI text-recognition model that runs on your own device, and your budget is saved only in this browser. Nothing is uploaded.</div></footer>
-
-<script src="vendor/tesseract.min.js" defer></script>
-<script src="app.js?v=5" defer></script>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div id="dialogs"></div>
+<input type="file" id="restoreInput" accept="application/json,.json" hidden>
+<noscript><p class="wrap">Money Copilot needs JavaScript turned on.</p></noscript>
 </body>
 </html>
