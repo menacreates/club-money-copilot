@@ -224,3 +224,12 @@ test("group type is kept and defaults to club; new event types get full plans", 
     assert.equal(sum(Object.values(r.plan)) + r.buffer, Math.floor(b / 100) * 100, t + b);
   }
 });
+
+test("backups made under the old Club Money Copilot name still restore", () => {
+  const st = S.exampleState("2027-03-01");
+  const old = JSON.stringify({ app: "Club Money Copilot", schema: 2, data: st });
+  const r = S.parseBackup(old);
+  assert.equal(r.ok, true);
+  assert.equal(r.state.expenses.length, st.expenses.length);
+  assert.equal(JSON.parse(S.exportBackup(st)).app, "Money Copilot");
+});

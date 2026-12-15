@@ -1,4 +1,4 @@
-// Club Money Copilot: user interface. All money math lives in store.js; receipt reading in receipt.js.
+// Money Copilot: user interface. All money math lives in store.js; receipt reading in receipt.js.
 import {
   CATEGORIES, EVENT_TYPES, GROUP_TYPES, STORAGE_KEY, toCents, formatMoney, centsToInput, todayISO, isISODate, formatDate, uid, sum,
   blankState, normalize, loadState, saveState, exportBackup, parseBackup, eventSummary, planBreakdown, clubSummary,
@@ -138,7 +138,7 @@ function download(name, text, type) {
 const fileSlug = () => (state.settings.clubName || "club").toLowerCase().replace(/^example:\s*/, "example-").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "club";
 
 function downloadBackup() {
-  download(`club-money-backup-${fileSlug()}-${todayISO()}.json`, exportBackup(state), "application/json");
+  download(`money-copilot-backup-${fileSlug()}-${todayISO()}.json`, exportBackup(state), "application/json");
   state.meta.lastBackupAt = new Date().toISOString();
   commit();
   toast("Backup downloaded. Keep the file somewhere safe, like Google Drive or email.");
@@ -173,7 +173,7 @@ function render() {
   $("#clubChipName").textContent = state.settings.clubName || "My budget";
   renderBanners();
   for (const v of $$(".view")) v.hidden = true;
-  if (welcome) { renderWelcome(); $("#view-welcome").hidden = false; document.title = "Club Money Copilot: a free budget tracker for events, groups and you"; return; }
+  if (welcome) { renderWelcome(); $("#view-welcome").hidden = false; document.title = "Money Copilot: a free budget tracker for events, groups and you"; return; }
   let { name, arg } = route();
   if (name === "event" && !state.events.find((e) => e.id === arg)) name = "events";
   const navName = name === "event" ? "events" : name;
@@ -184,7 +184,7 @@ function render() {
   ({ overview: renderOverview, events: renderEvents, event: (v) => renderEvent(v, arg), expenses: renderExpenses, reports: renderReports })[name](view);
   view.hidden = false;
   const titles = { overview: "Overview", events: "Events", event: evName(arg), expenses: "Expenses", reports: "Reports" };
-  document.title = `${titles[name]} · Club Money Copilot`;
+  document.title = `${titles[name]} · Money Copilot`;
   const key = name + "/" + arg;
   if (lastRouteKey && key !== lastRouteKey) {
     const h1 = $("h1", view);
@@ -916,7 +916,7 @@ function renderReports(view) {
     if (r === "copy") toast((await copyText(text)) ? "Report copied. Paste it into an email, GroupMe or Slack." : "Couldn't copy automatically. Select the report text and copy it.", { tone: undefined });
     if (r === "share") { try { await navigator.share({ title: `${state.settings.clubName} budget report`, text }); } catch {} }
     if (r === "print") window.print();
-    if (r === "csv") { download(`club-expenses-${fileSlug()}-${todayISO()}.csv`, "﻿" + buildCSV(state), "text/csv;charset=utf-8"); toast("CSV downloaded."); }
+    if (r === "csv") { download(`money-copilot-expenses-${fileSlug()}-${todayISO()}.csv`, "﻿" + buildCSV(state), "text/csv;charset=utf-8"); toast("CSV downloaded."); }
   };
 }
 

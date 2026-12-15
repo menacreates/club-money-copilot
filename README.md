@@ -1,4 +1,4 @@
-# Club Money Copilot
+# Money Copilot
 
 A free budget tracker for anyone planning events: clubs, sports teams, nonprofits, small businesses, families, or just you. Plan each event's budget, record expenses by typing them in or scanning a receipt, check whether a purchase fits before you make it, and share a clear report.
 

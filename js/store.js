@@ -1,4 +1,4 @@
-// Club Money Copilot: data model, persistence and every money calculation.
+// Money Copilot: data model, persistence and every money calculation.
 // Pure logic with no DOM access, so it can be unit-tested in Node (see tests/).
 // All money is stored as whole cents (integers) to avoid floating-point drift.
 
@@ -217,7 +217,7 @@ export function saveState(storage, state) {
 /* ---------- backup ---------- */
 
 export function exportBackup(state) {
-  return JSON.stringify({ app: "Club Money Copilot", schema: SCHEMA, exportedAt: new Date().toISOString(), data: state }, null, 2);
+  return JSON.stringify({ app: "Money Copilot", schema: SCHEMA, exportedAt: new Date().toISOString(), data: state }, null, 2);
 }
 
 /** Returns {ok, state, summary} or {ok:false, error}. Accepts v2 backups and raw v1 data. */
@@ -225,9 +225,9 @@ export function parseBackup(text) {
   let obj;
   try { obj = JSON.parse(text); } catch { return { ok: false, error: "This file isn't a valid backup (it isn't readable JSON)." }; }
   let state;
-  if (obj && obj.app === "Club Money Copilot" && obj.data) state = normalize({ ...obj.data, mode: obj.data.mode === "example" ? "example" : "own" });
+  if (obj && (obj.app === "Money Copilot" || obj.app === "Club Money Copilot") && obj.data) state = normalize({ ...obj.data, mode: obj.data.mode === "example" ? "example" : "own" });
   else if (obj && obj.settings && Array.isArray(obj.events) && Array.isArray(obj.expenses) && obj.expenses.every((x) => "amount" in x || !("amountCents" in x))) state = migrateV1(obj);
-  else return { ok: false, error: "This file doesn't look like a Club Money Copilot backup." };
+  else return { ok: false, error: "This file doesn't look like a Money Copilot backup." };
   return { ok: true, state, summary: { clubName: state.settings.clubName || "Unnamed budget", events: state.events.length, expenses: state.expenses.length } };
 }
 
