@@ -232,7 +232,8 @@ function renderWelcome() {
       </ol>
       <p class="privacy">${ICON.lock}<span>Everything is saved only in this browser on this device. No account, and receipt photos are read on your device and never uploaded.</span></p>
     </div>
-  </div>`;
+  </div>
+  <div class="card"><div class="card-head"><h2>Plans</h2><p>Start free. Pro is for clubs that want every officer working from the same budget.</p></div>${plansHTML()}</div>`;
 }
 
 /* ---------------- setup & settings ---------------- */
@@ -917,6 +918,23 @@ function renderReports(view) {
   };
 }
 
+
+/* ---------------- plans ---------------- */
+
+const PLAN_FREE = ["One club on this device", "Event budgets and spending plans", "Receipt scanning", "Can we afford it? checks", "Treasurer reports, PDF and CSV", "Backup and restore"];
+const PLAN_PRO = ["Everything in Free", "One shared live budget for all your officers", "Receipt photos saved with each expense", "Past semesters kept, with comparisons", "Branded PDF reports for advisors", "Purchase requests the treasurer approves"];
+function plansHTML() {
+  const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
+  return `<div class="plans">
+    <div class="plan"><h3>Free</h3><p class="price">$0 <span class="muted small">forever</span></p><ul>${li(PLAN_FREE)}</ul></div>
+    <div class="plan pro"><h3>Pro <span class="pill brand">Coming soon</span></h3><p class="price">$15 <span class="muted small">per club, per semester</span></p><ul>${li(PLAN_PRO)}</ul>
+      <p class="small muted">Pro isn't available yet. Everything in Free works today, with no sign-up.</p></div>
+  </div>`;
+}
+function openPlans() {
+  openDialog({ title: "Plans", wide: true, body: plansHTML(), foot: `<button type="button" class="btn primary" data-close>Got it</button>` });
+}
+
 /* ---------------- global wiring ---------------- */
 
 document.addEventListener("click", (e) => {
@@ -939,6 +957,7 @@ document.addEventListener("click", (e) => {
   else if (act === "start-own") startOwn();
   else if (act === "restore") $("#restoreInput").click();
   else if (act === "backup") downloadBackup();
+  else if (act === "plans") openPlans();
   else if (act === "dismiss-backup") { backupNudgeDismissed = true; renderBanners(); }
 });
 $("#clubChip").addEventListener("click", openSettings);

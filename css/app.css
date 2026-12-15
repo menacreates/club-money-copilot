@@ -260,3 +260,13 @@ footer.site .wrap { display: flex; gap: 12px 24px; flex-wrap: wrap; justify-cont
   .print-area { border: 0; box-shadow: none; padding: 0; }
   .report-box { max-height: none; overflow: visible; background: #fff; border: 0; font-size: 12px; }
 }
+
+/* ---------- plans ---------- */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plan { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--surface); display: grid; gap: 10px; align-content: start; }
+.plan.pro { border-color: var(--brand); }
+.plan h3 { display: flex; gap: 8px; align-items: center; }
+.plan .price { font: 700 28px var(--display); }
+.plan ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+@media (max-width: 720px) { .plans { grid-template-columns: minmax(0, 1fr); } }
+@media print { .plans { display: none; } }
