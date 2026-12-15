@@ -166,7 +166,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 /* ---------- planner ---------- */
 .plan-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .plan-table th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 2px solid var(--ink); }
-.plan-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.plan-table td, .plan-table tbody th { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .plan-table .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .plan-table .money-input { width: 120px; margin-left: auto; }
 .plan-table .money-input input { min-height: 40px; padding-top: 6px; padding-bottom: 6px; text-align: right; }

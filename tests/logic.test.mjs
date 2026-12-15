@@ -132,7 +132,7 @@ test("insights are only built from recorded data", () => {
 test("report and CSV", () => {
   const st = mk(); st.expenses[0].vendor = "=HYPERLINK(\"x\")";
   const rep = S.buildReport(st, { includeLedger: true, today: TODAY });
-  assert.match(rep, /Club funds: \$1,000\.00/);
+  assert.match(rep, /Total money: \$1,000\.00/);
   assert.match(rep, /Workshop .*\$305\.50 of \$300\.00, over by \$5\.50/);
   assert.match(rep, /ALL EXPENSES/);
   const csv = S.buildCSV(st);
@@ -212,4 +212,15 @@ test("falls back gracefully on unreadable text", () => {
   assert.equal(r.amountCents, 0); assert.equal(r.vendor, ""); assert.equal(r.date, ""); assert.equal(r.totalHow, "none");
   const g = R.parseReceiptText("SHOP\nitem 3.00\nitem 5.00");
   assert.equal(g.totalHow, "largest"); assert.equal(g.amountCents, 500);
+});
+
+test("group type is kept and defaults to club; new event types get full plans", async () => {
+  const { normalize, suggestPlan, sum } = await import("../js/store.js");
+  assert.equal(normalize({ settings: { clubName: "A" } }).settings.groupType, "club");
+  assert.equal(normalize({ settings: { clubName: "A", groupType: "family" } }).settings.groupType, "family");
+  assert.equal(normalize({ settings: { clubName: "A", groupType: "bogus" } }).settings.groupType, "club");
+  for (const t of ["trip", "wedding", "holiday"]) for (const b of [5000, 30000, 1234500]) {
+    const r = suggestPlan(b, 40, t);
+    assert.equal(sum(Object.values(r.plan)) + r.buffer, Math.floor(b / 100) * 100, t + b);
+  }
 });

@@ -18,13 +18,27 @@ export const CATEGORIES = [
 ];
 
 export const EVENT_TYPES = {
-  meeting: "General meeting",
-  workshop: "Workshop or info session",
-  panel: "Speaker panel",
-  social: "Social or celebration",
-  study: "Study or coding night",
+  meeting: "Meeting",
+  workshop: "Workshop or class",
+  panel: "Speaker panel or conference",
+  social: "Party or celebration",
+  study: "Study or work session",
   fundraiser: "Fundraiser",
+  trip: "Trip or outing",
+  wedding: "Wedding or big celebration",
+  holiday: "Holiday or family gathering",
   other: "Other",
+};
+
+/** Who the budget is for. Only changes wording; the math is the same for everyone. */
+export const GROUP_TYPES = {
+  club: "Club or student organization",
+  team: "Sports team",
+  nonprofit: "Nonprofit, church or community group",
+  business: "Small business or office",
+  family: "Family or household",
+  personal: "Just me",
+  other: "Something else",
 };
 
 /* ---------- money helpers ---------- */
@@ -74,7 +88,7 @@ export function blankState() {
   return {
     schema: SCHEMA,
     mode: "empty", // "empty" | "example" | "own"
-    settings: { clubName: "", term: "", fundsCents: null, defaultEventCents: null },
+    settings: { clubName: "", groupType: "club", term: "", fundsCents: null, defaultEventCents: null },
     events: [],
     expenses: [],
     meta: { createdAt: null, lastBackupAt: null, lastSavedAt: null },
@@ -98,6 +112,7 @@ export function normalize(raw) {
   const st = raw.settings || {};
   s.settings = {
     clubName: cleanText(st.clubName, 80),
+    groupType: GROUP_TYPES[st.groupType] ? st.groupType : "club",
     term: cleanText(st.term, 40),
     fundsCents: cleanCents(st.fundsCents, { allowNull: true }),
     defaultEventCents: cleanCents(st.defaultEventCents, { allowNull: true }),
@@ -213,7 +228,7 @@ export function parseBackup(text) {
   if (obj && obj.app === "Club Money Copilot" && obj.data) state = normalize({ ...obj.data, mode: obj.data.mode === "example" ? "example" : "own" });
   else if (obj && obj.settings && Array.isArray(obj.events) && Array.isArray(obj.expenses) && obj.expenses.every((x) => "amount" in x || !("amountCents" in x))) state = migrateV1(obj);
   else return { ok: false, error: "This file doesn't look like a Club Money Copilot backup." };
-  return { ok: true, state, summary: { clubName: state.settings.clubName || "Unnamed club", events: state.events.length, expenses: state.expenses.length } };
+  return { ok: true, state, summary: { clubName: state.settings.clubName || "Unnamed budget", events: state.events.length, expenses: state.expenses.length } };
 }
 
 /* ---------- core calculations ---------- */
@@ -299,7 +314,7 @@ export function checkAffordability(state, { eventId, qty, unitCents, category },
     pool = s.remaining; poolName = ev.name;
   } else {
     // General purchases come out of money no event has claimed.
-    pool = club.unallocated - club.generalCommitted; poolName = "general club money (not assigned to an event)";
+    pool = club.unallocated - club.generalCommitted; poolName = "general money (not assigned to an event)";
   }
   const fits = cost <= pool;
   const after = pool - cost;
@@ -327,6 +342,9 @@ const PLAN_PROFILES = {
   social:     { food: 10, w: { Supplies: 1, "Printing & promotion": 1, Decorations: 3, "Speaker & gifts": 0, "Venue & equipment": 1 } },
   study:      { food: 6,  w: { Supplies: 2, "Printing & promotion": 1, Decorations: 0, "Speaker & gifts": 0, "Venue & equipment": 1 } },
   fundraiser: { food: 4,  w: { Supplies: 3, "Printing & promotion": 3, Decorations: 2, "Speaker & gifts": 0, "Venue & equipment": 1 } },
+  trip:       { food: 15, w: { Supplies: 1, "Printing & promotion": 0, Decorations: 0, "Speaker & gifts": 0, "Venue & equipment": 2, Transportation: 4 } },
+  wedding:    { food: 25, w: { Supplies: 1, "Printing & promotion": 1, Decorations: 3, "Speaker & gifts": 1, "Venue & equipment": 4 } },
+  holiday:    { food: 12, w: { Supplies: 1, "Printing & promotion": 0, Decorations: 2, "Speaker & gifts": 2, "Venue & equipment": 0 } },
   other:      { food: 7,  w: { Supplies: 2, "Printing & promotion": 2, Decorations: 1, "Speaker & gifts": 1, "Venue & equipment": 1 } },
 };
 export const BUFFER_SHARE = 0.1;
@@ -375,8 +393,8 @@ export function buildInsights(state, today = todayISO()) {
     for (const r of planBreakdown(state, ev).rows) if (r.over && r.planned >= 0 && r.spent + r.pending > r.planned)
       push("warn", `${ev.name}: ${r.category.toLowerCase()} is ${formatMoney(r.spent + r.pending - r.planned)} over its plan.`, ev.id);
   }
-  if (c.fundsSource === "entered" && c.unallocated < 0) push("bad", `Event budgets add up to ${formatMoney(c.allocated)}, which is ${formatMoney(-c.unallocated)} more than your club's funds.`);
-  if (c.available < 0) push("bad", `Recorded spending is ${formatMoney(-c.available)} more than your club's funds.`);
+  if (c.fundsSource === "entered" && c.unallocated < 0) push("bad", `Event budgets add up to ${formatMoney(c.allocated)}, which is ${formatMoney(-c.unallocated)} more than your total money.`);
+  if (c.available < 0) push("bad", `Recorded spending is ${formatMoney(-c.available)} more than your total money.`);
   const soon = c.upcoming.filter((s) => s.daysAway !== null && s.daysAway >= 0 && s.daysAway <= 14);
   soon.forEach((s) => push("info", `${s.ev.name} is ${s.daysAway === 0 ? "today" : s.daysAway === 1 ? "tomorrow" : `in ${s.daysAway} days`}. ${formatMoney(Math.max(s.remaining, 0))} of its budget is still available${s.ev.plan ? "" : ", and it has no spending plan yet"}.`, s.ev.id));
   if (c.pending > 0) push("info", `${formatMoney(c.pending)} in pending purchases is already counted against your budgets.`);
@@ -390,7 +408,7 @@ export function buildInsights(state, today = todayISO()) {
     push(diff >= 0 ? "good" : "warn", `Your ${past.length} finished events came in ${formatMoney(Math.abs(diff))} ${diff >= 0 ? "under" : "over"} budget combined.`);
   }
   const unassigned = state.expenses.filter((x) => !x.eventId).length;
-  if (unassigned && state.events.length) push("info", unassigned === 1 ? "1 expense isn't linked to an event, so it comes out of your general club money." : `${unassigned} expenses aren't linked to an event, so they come out of your general club money.`);
+  if (unassigned && state.events.length) push("info", unassigned === 1 ? "1 expense isn't linked to an event, so it comes out of your general money." : `${unassigned} expenses aren't linked to an event, so they come out of your general money.`);
   const order = { bad: 0, warn: 1, info: 2, good: 3 };
   return out.sort((a, b) => order[a.level] - order[b.level]);
 }
@@ -401,11 +419,11 @@ export function buildReport(state, { includeLedger = false, today = todayISO() }
   const c = clubSummary(state, today);
   const st = state.settings;
   const L = [];
-  L.push(`${st.clubName || "Club"} treasurer report${st.term ? ` · ${st.term}` : ""}`);
+  L.push(`${st.clubName || "Budget"} report${st.term ? ` · ${st.term}` : ""}`);
   L.push(`Prepared ${formatDate(today)}`);
-  if (state.mode === "example") L.push("(Example data, not a real club)");
+  if (state.mode === "example") L.push("(Example data, not real)");
   L.push("", "OVERVIEW");
-  L.push(`Club funds: ${formatMoney(c.funds)}${c.fundsSource === "events" ? " (total of event budgets; no separate funds amount entered)" : ""}`);
+  L.push(`Total money: ${formatMoney(c.funds)}${c.fundsSource === "events" ? " (total of event budgets; no separate funds amount entered)" : ""}`);
   L.push(`Spent: ${formatMoney(c.spent)}${c.pending ? ` · Pending purchases: ${formatMoney(c.pending)}` : ""}`);
   L.push(`Left after recorded spending: ${formatMoney(c.available)}`);
   L.push(`Assigned to events: ${formatMoney(c.allocated)} · Not assigned: ${formatMoney(c.unallocated)}`);
@@ -483,7 +501,7 @@ export function exampleState(today = todayISO()) {
   ];
   return normalize({
     mode: "example",
-    settings: { clubName: "Example: Women in STEM Club", term: "Spring semester", fundsCents: 130000, defaultEventCents: 30000 },
+    settings: { clubName: "Example: Women in STEM Club", groupType: "club", term: "Spring semester", fundsCents: 130000, defaultEventCents: 30000 },
     events, expenses, meta: { createdAt: new Date().toISOString() },
   });
 }

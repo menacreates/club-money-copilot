@@ -1,6 +1,6 @@
 // Club Money Copilot: user interface. All money math lives in store.js; receipt reading in receipt.js.
 import {
-  CATEGORIES, EVENT_TYPES, STORAGE_KEY, toCents, formatMoney, centsToInput, todayISO, isISODate, formatDate, uid, sum,
+  CATEGORIES, EVENT_TYPES, GROUP_TYPES, STORAGE_KEY, toCents, formatMoney, centsToInput, todayISO, isISODate, formatDate, uid, sum,
   blankState, normalize, loadState, saveState, exportBackup, parseBackup, eventSummary, planBreakdown, clubSummary,
   checkAffordability, suggestPlan, findDuplicate, buildInsights, buildReport, buildCSV, exampleState,
 } from "./store.js";
@@ -170,10 +170,10 @@ function render() {
   $("#topActions").hidden = welcome;
   $("#deskNav").hidden = welcome;
   $("#bottomNav").hidden = welcome;
-  $("#clubChipName").textContent = state.settings.clubName || "My club";
+  $("#clubChipName").textContent = state.settings.clubName || "My budget";
   renderBanners();
   for (const v of $$(".view")) v.hidden = true;
-  if (welcome) { renderWelcome(); $("#view-welcome").hidden = false; document.title = "Club Money Copilot: a free budget tracker for student clubs"; return; }
+  if (welcome) { renderWelcome(); $("#view-welcome").hidden = false; document.title = "Club Money Copilot: a free budget tracker for events, groups and you"; return; }
   let { name, arg } = route();
   if (name === "event" && !state.events.find((e) => e.id === arg)) name = "events";
   const navName = name === "event" ? "events" : name;
@@ -200,7 +200,7 @@ function renderBanners() {
   const out = [];
   if (!storageOK) out.push(`<div class="banner warn" role="alert"><span class="grow"><strong>This browser isn't letting the site save.</strong> This often happens in private browsing. Your changes will disappear when you close the tab. Download a backup before you leave.</span><button class="btn sm" data-action="backup">Download backup</button></div>`);
   else if (saveError) out.push(`<div class="banner warn" role="alert"><span class="grow"><strong>Your last change couldn't be saved.</strong> Browser storage may be full or blocked. Download a backup now so nothing is lost.</span><button class="btn sm" data-action="backup">Download backup</button></div>`);
-  if (state.mode === "example") out.push(`<div class="banner"><span class="grow"><strong>You're exploring example data.</strong> This is a made-up club so you can try everything. Nothing here is real.</span><button class="btn sm primary" data-action="start-own">Start my own club</button></div>`);
+  if (state.mode === "example") out.push(`<div class="banner"><span class="grow"><strong>You're exploring example data.</strong> This is a made-up student club so you can try everything. Nothing here is real.</span><button class="btn sm primary" data-action="start-own">Start my own</button></div>`);
   if (state.mode === "own" && storageOK && !backupNudgeDismissed && state.expenses.length >= 5) {
     const since = daysAgo(state.meta.lastBackupAt);
     if (since === null || since >= 30) out.push(`<div class="banner warn"><span class="grow">${since === null ? "You haven't downloaded a backup yet." : `Your last backup was ${since} days ago.`} Your data lives only in this browser, so clearing browsing data would erase it.</span><button class="btn sm" data-action="backup">Download backup</button><button class="btn sm ghost" data-action="dismiss-backup">Not now</button></div>`);
@@ -216,10 +216,11 @@ function renderWelcome() {
   <div class="card welcome">
     <div>
       <p class="pill brand">Free · No sign-up</p>
-      <h1 style="margin-top:12px">Know where your club's money is going.</h1>
-      <p class="lead">Plan each event's budget, log expenses or scan receipts, check what you can afford before you buy, and hand your officers a clear treasurer report.</p>
+      <h1 style="margin-top:12px">Know where your money is going.</h1>
+      <p class="lead">Budget every event, from club meetings and team trips to birthdays and weddings. Log expenses or scan receipts, check what you can afford before you buy, and share a clear report.</p>
+      <p class="small muted" style="margin-top:10px">Made for clubs, teams, nonprofits, small businesses, families and anyone planning on their own.</p>
       <div class="row" style="margin-top:24px">
-        <button class="btn primary" data-action="setup">Set up my club</button>
+        <button class="btn primary" data-action="setup">Get started</button>
         <button class="btn ghost" data-action="load-example">Explore with example data</button>
       </div>
       <p class="small muted" style="margin-top:14px">Already used it on another device? <button class="btn link" data-action="restore">Restore a backup file</button></p>
@@ -233,7 +234,7 @@ function renderWelcome() {
       <p class="privacy">${ICON.lock}<span>Everything is saved only in this browser on this device. No account, and receipt photos are read on your device and never uploaded.</span></p>
     </div>
   </div>
-  <div class="card"><div class="card-head"><h2>Plans</h2><p>Start free. Pro is for clubs that want every officer working from the same budget.</p></div>${plansHTML()}</div>`;
+  <div class="card"><div class="card-head"><h2>Plans</h2><p>Start free. Pro is for groups that want everyone working from the same budget.</p></div>${plansHTML()}</div>`;
 }
 
 /* ---------------- setup & settings ---------------- */
@@ -241,30 +242,31 @@ function renderWelcome() {
 function openSetup({ fromExample = false } = {}) {
   const st = fromExample ? blankState().settings : state.settings;
   openDialog({
-    title: isEmptyClub() || fromExample ? "Set up your club" : "Club details",
+    title: isEmptyClub() || fromExample ? "Get started" : "Details",
     body: `
-      <p class="muted small">Only the club name is required. You can change all of this later.</p>
-      <div class="field"><label for="f-clubName">Club name</label><input id="f-clubName" name="clubName" maxlength="80" autocomplete="organization" value="${esc(st.clubName)}" required autofocus aria-describedby="e-clubName"><p class="err" id="e-clubName" hidden></p></div>
-      <div class="field"><label for="f-term">Term <span class="hint">e.g. Spring 2027</span></label><input id="f-term" name="term" maxlength="40" value="${esc(st.term)}"></div>
-      ${moneyField("funds", "Total money for the term", { value: centsToInput(st.fundsCents), hint: "optional. All the money your club can spend, across every event." })}
+      <p class="muted small">Only the name is required. You can change all of this later.</p>
+      <div class="field"><label for="f-gtype">Who is this budget for?</label><select id="f-gtype" name="gtype">${Object.entries(GROUP_TYPES).map(([k, v]) => `<option value="${k}" ${k === (st.groupType || "club") ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>
+      <div class="field"><label for="f-clubName">Name <span class="hint">e.g. Robotics Club, Smith Family, Spring Trip</span></label><input id="f-clubName" name="clubName" maxlength="80" value="${esc(st.clubName)}" required autofocus aria-describedby="e-clubName"><p class="err" id="e-clubName" hidden></p></div>
+      <div class="field"><label for="f-term">Time period <span class="hint">optional, e.g. Spring 2027 or 2027</span></label><input id="f-term" name="term" maxlength="40" value="${esc(st.term)}"></div>
+      ${moneyField("funds", "Total money available", { value: centsToInput(st.fundsCents), hint: "optional. Everything you can spend, across every event." })}
       ${moneyField("perEvent", "Usual budget per event", { value: centsToInput(st.defaultEventCents), hint: "optional. Pre-fills new events." })}`,
-    foot: `<button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">${isEmptyClub() || fromExample ? "Create my club" : "Save"}</button>`,
+    foot: `<button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">${isEmptyClub() || fromExample ? "Create" : "Save"}</button>`,
     onSubmit: (f, close) => {
       const name = f.clubName.value.trim();
       const funds = f.funds.value.trim() ? toCents(f.funds.value) : null;
       const per = f.perEvent.value.trim() ? toCents(f.perEvent.value) : null;
-      let ok = setErr(f, "clubName", name ? "" : "Enter your club's name.");
+      let ok = setErr(f, "clubName", name ? "" : "Enter a name.");
       ok = setErr(f, "funds", funds === null || funds >= 0 ? "" : "Enter an amount like 1500 or 1,500.00 (no negatives).") && ok;
       ok = setErr(f, "perEvent", per === null || per >= 0 ? "" : "Enter an amount like 300.") && ok;
       if (!ok) { $("[aria-invalid=true]", f)?.focus(); return; }
       const wasNew = isEmptyClub() || fromExample;
       if (fromExample) state = blankState();
-      state.settings = { clubName: name, term: f.term.value.trim(), fundsCents: Number.isNaN(funds) ? null : funds, defaultEventCents: Number.isNaN(per) ? null : per };
+      state.settings = { clubName: name, groupType: f.gtype.value, term: f.term.value.trim(), fundsCents: Number.isNaN(funds) ? null : funds, defaultEventCents: Number.isNaN(per) ? null : per };
       if (wasNew) { state.mode = "own"; state.meta.createdAt = new Date().toISOString(); }
       commit({ render: false });
       close();
       if (wasNew) { location.hash = "#overview"; render(); toast(`${name} is set up. Add your first event next.`); }
-      else { render(); toast("Club details saved."); }
+      else { render(); toast("Details saved."); }
     },
   });
 }
@@ -276,9 +278,9 @@ function openSettings() {
     title: "Settings",
     body: `
       <section class="stack" style="gap:8px">
-        <h3>${esc(state.settings.clubName || "Your club")}</h3>
+        <h3>${esc(state.settings.clubName || "Your budget")}</h3>
         <p class="small muted">${esc(state.settings.term || "No term set")} · Total money: ${state.settings.fundsCents === null ? "not entered" : formatMoney(state.settings.fundsCents)} · Usual event budget: ${state.settings.defaultEventCents === null ? "not set" : formatMoney(state.settings.defaultEventCents)}</p>
-        <div><button type="button" class="btn ghost sm" data-act="details">Edit club details</button></div>
+        <div><button type="button" class="btn ghost sm" data-act="details">Edit details</button></div>
       </section>
       <hr style="border:0;border-top:1px solid var(--line);width:100%">
       <section class="stack" style="gap:8px">
@@ -290,8 +292,8 @@ function openSettings() {
       <hr style="border:0;border-top:1px solid var(--line);width:100%">
       <section class="stack" style="gap:8px">
         <h3>Start over</h3>
-        <p class="small muted">${state.mode === "example" ? "Clear the example data and set up your real club." : "Erase this club's data from this browser. Download a backup first if you might need it."}</p>
-        <div class="row">${state.mode === "example" ? '<button type="button" class="btn primary sm" data-act="start-own">Start my own club</button>' : '<button type="button" class="btn danger sm" data-act="erase">Erase all data</button><button type="button" class="btn ghost sm" data-act="example">Try example data</button>'}</div>
+        <p class="small muted">${state.mode === "example" ? "Clear the example data and set up your own." : "Erase this data from this browser. Download a backup first if you might need it."}</p>
+        <div class="row">${state.mode === "example" ? '<button type="button" class="btn primary sm" data-act="start-own">Start my own</button>' : '<button type="button" class="btn danger sm" data-act="erase">Erase all data</button><button type="button" class="btn ghost sm" data-act="example">Try example data</button>'}</div>
       </section>
       <p class="tiny muted">Money left right now: ${formatMoney(c.available)}.</p>`,
     onOpen: (f, close) => {
@@ -305,7 +307,7 @@ function openSettings() {
         if (act === "example") { close(); loadExample(); }
         if (act === "erase") {
           close();
-          const ok = await confirmDialog({ title: "Erase all data?", text: `This permanently removes ${esc(state.settings.clubName || "this club")}, ${plural(state.events.length, "event")} and ${plural(state.expenses.length, "expense")} from this browser. It can't be undone unless you have a backup file.`, yes: "Erase everything", danger: true });
+          const ok = await confirmDialog({ title: "Erase all data?", text: `This permanently removes ${esc(state.settings.clubName || "this budget")}, ${plural(state.events.length, "event")} and ${plural(state.expenses.length, "expense")} from this browser. It can't be undone unless you have a backup file.`, yes: "Erase everything", danger: true });
           if (ok) { state = blankState(); commit(); toast("All data erased."); }
         }
       });
@@ -315,7 +317,7 @@ function openSettings() {
 
 async function startOwn() {
   if (state.mode === "example") {
-    const ok = await confirmDialog({ title: "Start your own club?", text: "This clears the example data. Your own club starts empty.", yes: "Clear example and continue" });
+    const ok = await confirmDialog({ title: "Start your own?", text: "This clears the example data. Yours starts empty.", yes: "Clear example and continue" });
     if (!ok) return;
     openSetup({ fromExample: true });
   } else openSetup();
@@ -365,7 +367,7 @@ function renderOverview(view) {
   const freeShown = Math.max(0, c.free);
 
   view.innerHTML = `
-  <div class="view-head"><div><h1 id="h-overview">${esc(st.clubName || "Your club")}</h1><p class="muted">${esc(st.term || "")}</p></div></div>
+  <div class="view-head"><div><h1 id="h-overview">${esc(st.clubName || "Your budget")}</h1><p class="muted">${esc(st.term || "")}</p></div></div>
   <div class="card">
     <div class="hero">
       <div>
@@ -374,7 +376,7 @@ function renderOverview(view) {
         <p class="muted small" style="margin-top:6px">of ${formatMoney(c.funds)} ${c.fundsSource === "events" ? "(the total of your event budgets)" : "for the term"}, after ${formatMoney(c.spent + c.pending)} spent or pending.</p>
       </div>
     </div>
-    ${c.fundsSource === "events" && !nothing ? `<p class="small" style="margin-top:12px">You haven't entered your club's total money, so this uses the sum of your event budgets. <button class="btn link" data-action="details">Add total money</button></p>` : ""}
+    ${c.fundsSource === "events" && !nothing ? `<p class="small" style="margin-top:12px">You haven't entered your total money, so this uses the sum of your event budgets. <button class="btn link" data-action="details">Add total money</button></p>` : ""}
     <div class="meter" role="img" aria-label="${formatMoney(c.spent)} spent, ${formatMoney(c.pending)} pending, ${formatMoney(Math.max(0, c.reservedForEvents))} still set aside for events, ${formatMoney(freeShown)} free to use">${meter}</div>
     <div class="legend"><span style="--c:var(--spent)">Spent</span><span style="--c:var(--pending)">Pending</span><span style="--c:var(--reserved)">Set aside for events</span><span style="--c:var(--free)">Free to use</span></div>
     <div class="kpis">
@@ -454,7 +456,7 @@ function mountAfford(el, { eventId }) {
   el.innerHTML = `
     <div class="card-head"><h2>Can we afford it?</h2><p>Check a purchase before you make it.</p></div>
     <form class="stack" style="gap:12px" novalidate>
-      ${fixed ? "" : `<div class="field"><label for="${k}-ev">Pay for it from</label><select id="${k}-ev" name="ev">${upcomingFirst.map((e) => `<option value="${esc(e.id)}" ${e.id === defaultEv ? "selected" : ""}>${esc(e.name)}</option>`).join("")}<option value="" ${defaultEv ? "" : "selected"}>General club money (no event)</option></select></div>`}
+      ${fixed ? "" : `<div class="field"><label for="${k}-ev">Pay for it from</label><select id="${k}-ev" name="ev">${upcomingFirst.map((e) => `<option value="${esc(e.id)}" ${e.id === defaultEv ? "selected" : ""}>${esc(e.name)}</option>`).join("")}<option value="" ${defaultEv ? "" : "selected"}>General money (no event)</option></select></div>`}
       <div class="field"><label for="${k}-what">What is it? <span class="hint">optional</span></label><input id="${k}-what" name="what" maxlength="80" placeholder="e.g. Large pizzas"></div>
       <div class="form-grid">
         <div class="field"><label for="${k}-q">How many</label><input id="${k}-q" name="qty" inputmode="numeric" value="1"></div>
@@ -479,7 +481,7 @@ function mountAfford(el, { eventId }) {
     let head;
     if (!ev && c.fundsSource === "events") {
       tone = "warn";
-      head = `You haven't entered your club's total money, so there's no general budget to check against. <button class="btn link" type="button" data-action="details">Add total money</button>`;
+      head = `You haven't entered your total money, so there's no general budget to check against. <button class="btn link" type="button" data-action="details">Add total money</button>`;
     } else if (r.fits) {
       head = `<strong>Yes, this fits.</strong> ${formatMoney(r.cost)} is ${r.share === null ? "all" : pct(r.share)} of the ${formatMoney(r.pool)} left for ${esc(r.poolName)}. You'd have <strong>${formatMoney(r.after)}</strong> left.`;
     } else {
@@ -491,7 +493,7 @@ function mountAfford(el, { eventId }) {
     if (r.cat) lines.push(r.cat.fits
       ? `Within the ${r.cat.category.toLowerCase()} plan: ${formatMoney(r.cat.after)} of ${formatMoney(r.cat.planned)} would be left.`
       : `This goes ${formatMoney(-r.cat.after)} over the ${r.cat.category.toLowerCase()} plan (${formatMoney(Math.max(r.cat.remaining, 0))} left of ${formatMoney(r.cat.planned)}). You can still buy it if the event budget allows; consider moving money from another category.`);
-    if (!r.clubFits) lines.push(`Across the whole club, this would leave you ${formatMoney(-r.clubAfter)} short.`);
+    if (!r.clubFits) lines.push(`Across your whole budget, this would leave you ${formatMoney(-r.clubAfter)} short.`);
     lines.push(`Already counts paid and pending purchases.`);
     out.innerHTML = `<ul class="ins"><li class="${tone}"><span aria-hidden="true" style="color:var(--${tone})">${ICON[tone]}</span><span>${head}</span></li></ul>
       ${lines.map((l) => `<p class="small" style="margin-top:8px">${l}</p>`).join("")}
@@ -516,7 +518,7 @@ function renderEvents(view) {
   view.innerHTML = `
   <div class="view-head"><div><h1 id="h-events">Events</h1><p class="muted">${plural(state.events.length, "event")} · ${formatMoney(c.allocated)} assigned${c.fundsSource === "entered" ? ` of ${formatMoney(c.funds)} total (${formatMoney(c.unallocated)} not assigned yet)` : ""}</p></div>
     <button class="btn primary" data-action="add-event">Add event</button></div>
-  ${c.fundsSource === "entered" && c.unallocated < 0 ? `<div class="banner warn">Your event budgets add up to ${formatMoney(-c.unallocated)} more than your club's total money.</div>` : ""}
+  ${c.fundsSource === "entered" && c.unallocated < 0 ? `<div class="banner warn">Your event budgets add up to ${formatMoney(-c.unallocated)} more than your total money.</div>` : ""}
   ${!state.events.length ? `<div class="card"><h2>No events yet</h2><p class="muted" style="margin:8px 0 16px">Add an event with its budget and you'll get a suggested spending split to start from.</p><button class="btn primary" data-action="add-event">Add your first event</button></div>` : ""}
   ${up.length ? `<h2>Upcoming</h2><div class="ev-list">${up.map(card).join("")}</div>` : ""}
   ${past.length ? `<h2>Past</h2><div class="ev-list">${past.map(card).join("")}</div>` : ""}`;
@@ -674,7 +676,7 @@ function openEventDialog(ev) {
 
 async function deleteEvent(ev) {
   const n = state.expenses.filter((x) => x.eventId === ev.id).length;
-  const ok = await confirmDialog({ title: `Delete ${ev.name}?`, text: n ? `Its ${plural(n, "expense")} will be kept and moved to general club money (no event).` : "This event has no expenses.", yes: "Delete event", danger: true });
+  const ok = await confirmDialog({ title: `Delete ${ev.name}?`, text: n ? `Its ${plural(n, "expense")} will be kept and moved to general money (no event).` : "This event has no expenses.", yes: "Delete event", danger: true });
   if (!ok) return;
   const snapshot = JSON.stringify(state);
   state.events = state.events.filter((e) => e.id !== ev.id);
@@ -884,12 +886,12 @@ function renderReports(view) {
   const report = buildReport(state, { includeLedger });
   const c = clubSummary(state);
   view.innerHTML = `
-  <div class="view-head"><div><h1 id="h-reports">Reports</h1><p class="muted">Share a status update with officers or advisors, or export everything for a spreadsheet.</p></div></div>
+  <div class="view-head"><div><h1 id="h-reports">Reports</h1><p class="muted">Share a status update with your group, or export everything for a spreadsheet.</p></div></div>
   <div class="grid-2">
     <div class="card print-area">
-      <div class="card-head no-print"><h2>Treasurer report</h2>
+      <div class="card-head no-print"><h2>Budget report</h2>
         <label class="row small" style="gap:8px;cursor:pointer"><input type="checkbox" id="incLedger" ${includeLedger ? "checked" : ""} style="width:20px;min-height:20px"> Include every expense</label></div>
-      <pre class="report-box" id="reportText" tabindex="0" aria-label="Treasurer report text">${esc(report)}</pre>
+      <pre class="report-box" id="reportText" tabindex="0" aria-label="Budget report text">${esc(report)}</pre>
       <div class="row no-print" style="margin-top:14px">
         <button class="btn" data-r="copy">Copy report</button>
         ${navigator.share ? '<button class="btn ghost" data-r="share">Share…</button>' : ""}
@@ -900,8 +902,8 @@ function renderReports(view) {
       <div class="card"><div class="card-head"><h2>Spreadsheet export</h2></div>
         <p class="small muted">Every expense as a CSV file that opens in Excel or Google Sheets: date, store, amount, paid or pending, category, event, description.</p>
         <div class="row" style="margin-top:12px"><button class="btn" data-r="csv" ${state.expenses.length ? "" : "disabled"}>Download CSV</button></div></div>
-      <div class="card"><div class="card-head"><h2>Hand off to the next treasurer</h2></div>
-        <p class="small muted">Download a backup file and send it to them. They open this site, choose Restore a backup, and get every event, plan and expense.</p>
+      <div class="card"><div class="card-head"><h2>Hand it off or switch devices</h2></div>
+        <p class="small muted">Download a backup file and send it to whoever takes over, or open it on your other device. They open this site, choose Restore a backup, and get every event, plan and expense.</p>
         <div class="row" style="margin-top:12px"><button class="btn ghost" data-action="backup">Download backup</button></div></div>
       <div class="card"><div class="card-head"><h2>Spending by category</h2></div>${categoryBars(c)}</div>
     </div>
@@ -912,7 +914,7 @@ function renderReports(view) {
     if (!r) return;
     const text = buildReport(state, { includeLedger });
     if (r === "copy") toast((await copyText(text)) ? "Report copied. Paste it into an email, GroupMe or Slack." : "Couldn't copy automatically. Select the report text and copy it.", { tone: undefined });
-    if (r === "share") { try { await navigator.share({ title: `${state.settings.clubName} treasurer report`, text }); } catch {} }
+    if (r === "share") { try { await navigator.share({ title: `${state.settings.clubName} budget report`, text }); } catch {} }
     if (r === "print") window.print();
     if (r === "csv") { download(`club-expenses-${fileSlug()}-${todayISO()}.csv`, "﻿" + buildCSV(state), "text/csv;charset=utf-8"); toast("CSV downloaded."); }
   };
@@ -921,13 +923,13 @@ function renderReports(view) {
 
 /* ---------------- plans ---------------- */
 
-const PLAN_FREE = ["One club on this device", "Event budgets and spending plans", "Receipt scanning", "Can we afford it? checks", "Treasurer reports, PDF and CSV", "Backup and restore"];
-const PLAN_PRO = ["Everything in Free", "One shared live budget for all your officers", "Receipt photos saved with each expense", "Past semesters kept, with comparisons", "Branded PDF reports for advisors", "Purchase requests the treasurer approves"];
+const PLAN_FREE = ["One budget on this device", "Event budgets and spending plans", "Receipt scanning", "Can we afford it? checks", "Reports, PDF and CSV", "Backup and restore"];
+const PLAN_PRO = ["Everything in Free", "One shared live budget for your whole group or family", "Use it on all your devices", "Receipt photos saved with each expense", "Past years kept, with comparisons", "Spending requests the budget owner approves"];
 function plansHTML() {
   const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
   return `<div class="plans">
     <div class="plan"><h3>Free</h3><p class="price">$0 <span class="muted small">forever</span></p><ul>${li(PLAN_FREE)}</ul></div>
-    <div class="plan pro"><h3>Pro <span class="pill brand">Coming soon</span></h3><p class="price">$15 <span class="muted small">per club, per semester</span></p><ul>${li(PLAN_PRO)}</ul>
+    <div class="plan pro"><h3>Pro <span class="pill brand">Coming soon</span></h3><p class="price">$4 <span class="muted small">per month, or $36 a year</span></p><ul>${li(PLAN_PRO)}</ul>
       <p class="small muted">Pro isn't available yet. Everything in Free works today, with no sign-up.</p></div>
   </div>`;
 }
